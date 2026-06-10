@@ -1,0 +1,86 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv("coffee.csv")
+
+print(df.head())
+print(df.info())
+print(df.shape)
+
+print(df.isnull().sum())
+
+df['Health_Issues'].fillna("No Issue", inplace=True)
+
+print(df.describe())
+
+print(df['Country'].unique())
+print(df['Occupation'].unique())
+
+print(df['Gender'].value_counts())
+print(df['Stress_Level'].value_counts())
+
+df['Gender_Num'] = df['Gender'].map({
+    'Male': 0,
+    'Female': 1
+})
+
+df.rename(columns={
+    'Coffee_Intake': 'Coffee_Cups',
+    'Sleep_Hours': 'Sleep'
+}, inplace=True)
+
+corr = df.select_dtypes(include=np.number).corr()
+
+print(corr)
+
+plt.figure(figsize=(10, 6))
+sns.heatmap(corr, annot=True, cmap='coolwarm')
+plt.title("Correlation Heatmap")
+plt.show()
+
+plt.figure(figsize=(8, 5))
+sns.scatterplot(data=df, x='Coffee_Cups', y='Sleep')
+plt.title("Coffee Intake vs Sleep Hours")
+plt.show()
+
+plt.figure(figsize=(8, 5))
+sns.countplot(data=df, x='Stress_Level')
+plt.title("Stress Level Distribution")
+plt.show()
+
+sns.pairplot(df[['Coffee_Cups',
+                 'Sleep',
+                 'Heart_Rate',
+                 'BMI',
+                 'Caffeine_Intake']])
+plt.show()
+
+plt.figure(figsize=(8, 5))
+sns.barplot(data=df, x='Gender', y='Coffee_Cups')
+plt.title("Coffee Consumption by Gender")
+plt.show()
+
+plt.figure(figsize=(8, 5))
+sns.boxplot(data=df, x='Stress_Level', y='Coffee_Cups')
+plt.title("Coffee Intake by Stress Level")
+plt.show()
+
+print(df.groupby('Gender')['Coffee_Cups'].mean())
+
+print(df.groupby('Stress_Level')['Sleep'].mean())
+
+country_info = pd.DataFrame({
+    'Country': ['USA', 'India', 'UK'],
+    'Region': ['America', 'Asia', 'Europe']
+})
+
+merged_df = pd.merge(
+    df,
+    country_info,
+    on='Country',
+    how='left'
+)
+
+print(merged_df.head())
